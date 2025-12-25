@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Rust Chat</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        margin: 0;
+        height: 100vh;
+        background: #0f172a;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .chat {
+        width: 380px;
+        background: #020617;
+        border-radius: 8px;
+        padding: 14px;
+        color: #e5e7eb;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header {
+        font-size: 18px;
+        margin-bottom: 10px;
+        text-align: center;
+        font-weight: bold;
+    }
+
+    .messages {
+        flex: 1;
+        border: 1px solid #1e293b;
+        padding: 8px;
+        overflow-y: auto;
+        margin-bottom: 10px;
+        border-radius: 4px;
+    }
+
+    .message {
+        background: #1e293b;
+        padding: 6px 8px;
+        border-radius: 4px;
+        margin-bottom: 6px;
+        word-break: break-word;
+    }
+
+    .input {
+        display: flex;
+        gap: 6px;
+    }
+
+    input {
+        flex: 1;
+        padding: 8px;
+        background: #020617;
+        border: 1px solid #1e293b;
+        color: white;
+        border-radius: 4px;
+        outline: none;
+    }
+
+    button {
+        padding: 8px 14px;
+        background: #2563eb;
+        border: none;
+        color: white;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: #1d4ed8;
+    }
+
+    .status {
+        font-size: 12px;
+        text-align: center;
+        margin-bottom: 6px;
+        color: #94a3b8;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="chat">
+    <div class="header">Rust Mini Chat</div>
+    <div id="status" class="status">Connecting...</div>
+    <div id="messages" class="messages"></div>
+
+    <div class="input">
+        <input id="input" type="text" placeholder="Xabar yozing..." />
+        <button id="send">Send</button>
+    </div>
+</div>
+
+<script>
+    // WebSocket manzil (backend shu yerda bo‘lishi kerak)
+    const WS_URL = "ws://127.0.0.1:8080/ws";
+
+    const statusEl = document.getElementById("status");
+    const messagesEl = document.getElementById("messages");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+
+    const ws = new WebSocket(WS_URL);
+
+    ws.onopen = () => {
+        statusEl.innerText = "Connected";
+        addMessage("Connected to server");
+    };
+
+    ws.onclose = () => {
+        statusEl.innerText = "Disconnected";
+        addMessage("Disconnected from server");
+    };
+
+    ws.onerror = () => {
+        statusEl.innerText = "Connection error";
+    };
+
+    ws.onmessage = (event) => {
+        addMessage(event.data);
+    };
+
+    sendBtn.onclick = send;
+    inputEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") send();
+    });
+
+    function send() {
+        const msg = inputEl.value.trim();
+        if (!msg || ws.readyState !== WebSocket.OPEN) return;
+
+        ws.send(msg);
+        inputEl.value = "";
+    }
+
+    function addMessage(text) {
+        const div = document.createElement("div");
+        div.className = "message";
+        div.innerText = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+</script>
+
+</body>
+</html>
